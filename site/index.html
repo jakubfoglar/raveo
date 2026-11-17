@@ -519,7 +519,8 @@ function track(event, props) {
 const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 // Variation settings for one style. The optical size is left to the browser unless it is given.
-const fvs = (wght, wdth, opsz = null) => (D.axes.opsz && opsz ? `"opsz" ${opsz}, ` : "") + `"wght" ${Math.round(wght)}, "wdth" ${Math.round(wdth)}`;
+// Safari drops font-variation-settings that name only default values and then picks the optical size from the type size, so the text drawing is asked for a hair above its default.
+const fvs = (wght, wdth, opsz = null) => (D.axes.opsz && opsz ? `"opsz" ${opsz === D.axes.opsz[0] ? opsz + .01 : opsz}, ` : "") + `"wght" ${Math.round(wght)}, "wdth" ${Math.round(wdth)}`;
 const textStyles = () => D.styles.filter((s) => s.opsz === undefined || s.opsz === D.axes.opsz[0]);
 const named = (wght, wdth) => textStyles().find((s) => s.wght === wght && s.wdth === wdth);
 // A style's name as the italic has it: "Regular" gives way to "Italic", every other name gains it.
@@ -871,7 +872,7 @@ function buildDownload() {
   for (const id of ["gh", "gh2", "gh3"]) { $(id).href = D.github; }
   $("install-note").textContent = `Install the variable font${D.italic ? "s" : ""}, or the static files for programs that do not support ${D.italic ? "them" : "it"}. If Raveo 1.1 is installed, remove it first.`;
   const { wght: [gl, , gh], wdth: [wl, , wh] } = D.axes;
-  $("news").innerHTML = [["Width", `An axis from ${wl} to ${wh}, with Narrow and Wide as named styles at every weight.`],
+  $("news").innerHTML = [["Width", `An axis from ${wl} to ${wh}, with Narrow and Wide as named styles at every weight. The two ends are new and still being refined; expect their shapes and spacing to change in coming versions.`],
     ...(D.italic ? [["Italic", "An italic for every style, as a second variable font and as static files."]] : []),
     ["Weights", `The axis now runs from ${gl} to ${gh}. Styles lighter than ${gl} are gone.`],
     ["Stroke endings", "Curved strokes end in an angled cut and the openings of a, c, e and s are wider."],

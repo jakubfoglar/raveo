@@ -34,6 +34,8 @@ and sharper stroke endings.
 | Optical size `opsz` | 14 to 32 | the text drawing at 14, the Display drawing at 32 |
 
 - **Two variable fonts**, upright and italic, and 84 static styles.
+- **Narrow and Wide.** The two ends of the width axis are new and still being refined; expect their shapes
+  and spacing to change in coming versions.
 - **Italic.** Every style, leaned 9.4 degrees.
 - **Optical size.** Every letter is drawn twice, for text and for display. Browsers and design apps choose
   by size.

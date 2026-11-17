@@ -5,7 +5,8 @@ SIL Open Font License 1.1.
 
 ## 2.0 (November 2026)
 
-- A width axis, 60 to 125, with Narrow and Wide as named styles at every weight.
+- A width axis, 60 to 125, with Narrow and Wide as named styles at every weight. The two ends are new and
+  still being refined; expect their shapes and spacing to change in coming versions.
 - An italic for every style, from Inter's italic source (rsms/inter at commit `66647c0`, version 4.1)
   with Raveo's letters.
 - The weight axis runs from 300 to 900 (was 100 to 900). Thin and ExtraLight are gone.
