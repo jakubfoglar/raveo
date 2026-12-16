@@ -1,7 +1,7 @@
 {
  "family": "Raveo",
- "version": "2.0",
- "date": "2026-11-13",
+ "version": "2.1",
+ "date": "2026-12-16",
  "axes": {
   "opsz": [
    14.0,
@@ -14,53 +14,53 @@
    900.0
   ],
   "wdth": [
-   60.0,
+   85.0,
    100.0,
-   125.0
+   115.0
   ]
  },
  "styles": [
   {
-   "name": "Narrow Light",
+   "name": "Compact Light",
    "opsz": 14,
    "wght": 300,
-   "wdth": 60
+   "wdth": 85
   },
   {
-   "name": "Narrow Regular",
+   "name": "Compact Regular",
    "opsz": 14,
    "wght": 400,
-   "wdth": 60
+   "wdth": 85
   },
   {
-   "name": "Narrow Medium",
+   "name": "Compact Medium",
    "opsz": 14,
    "wght": 520,
-   "wdth": 60
+   "wdth": 85
   },
   {
-   "name": "Narrow SemiBold",
+   "name": "Compact SemiBold",
    "opsz": 14,
    "wght": 630,
-   "wdth": 60
+   "wdth": 85
   },
   {
-   "name": "Narrow Bold",
+   "name": "Compact Bold",
    "opsz": 14,
    "wght": 730,
-   "wdth": 60
+   "wdth": 85
   },
   {
-   "name": "Narrow ExtraBold",
+   "name": "Compact ExtraBold",
    "opsz": 14,
    "wght": 850,
-   "wdth": 60
+   "wdth": 85
   },
   {
-   "name": "Narrow Black",
+   "name": "Compact Black",
    "opsz": 14,
    "wght": 900,
-   "wdth": 60
+   "wdth": 85
   },
   {
    "name": "Light",
@@ -105,88 +105,88 @@
    "wdth": 100
   },
   {
-   "name": "Wide Light",
+   "name": "Extended Light",
    "opsz": 14,
    "wght": 300,
-   "wdth": 125
+   "wdth": 115
   },
   {
-   "name": "Wide Regular",
+   "name": "Extended Regular",
    "opsz": 14,
    "wght": 400,
-   "wdth": 125
+   "wdth": 115
   },
   {
-   "name": "Wide Medium",
+   "name": "Extended Medium",
    "opsz": 14,
    "wght": 520,
-   "wdth": 125
+   "wdth": 115
   },
   {
-   "name": "Wide SemiBold",
+   "name": "Extended SemiBold",
    "opsz": 14,
    "wght": 630,
-   "wdth": 125
+   "wdth": 115
   },
   {
-   "name": "Wide Bold",
+   "name": "Extended Bold",
    "opsz": 14,
    "wght": 730,
-   "wdth": 125
+   "wdth": 115
   },
   {
-   "name": "Wide ExtraBold",
+   "name": "Extended ExtraBold",
    "opsz": 14,
    "wght": 850,
-   "wdth": 125
+   "wdth": 115
   },
   {
-   "name": "Wide Black",
+   "name": "Extended Black",
    "opsz": 14,
    "wght": 900,
-   "wdth": 125
+   "wdth": 115
   },
   {
-   "name": "Display Narrow Light",
+   "name": "Display Compact Light",
    "opsz": 32,
    "wght": 300,
-   "wdth": 60
+   "wdth": 85
   },
   {
-   "name": "Display Narrow Regular",
+   "name": "Display Compact Regular",
    "opsz": 32,
    "wght": 400,
-   "wdth": 60
+   "wdth": 85
   },
   {
-   "name": "Display Narrow Medium",
+   "name": "Display Compact Medium",
    "opsz": 32,
    "wght": 520,
-   "wdth": 60
+   "wdth": 85
   },
   {
-   "name": "Display Narrow SemiBold",
+   "name": "Display Compact SemiBold",
    "opsz": 32,
    "wght": 630,
-   "wdth": 60
+   "wdth": 85
   },
   {
-   "name": "Display Narrow Bold",
+   "name": "Display Compact Bold",
    "opsz": 32,
    "wght": 730,
-   "wdth": 60
+   "wdth": 85
   },
   {
-   "name": "Display Narrow ExtraBold",
+   "name": "Display Compact ExtraBold",
    "opsz": 32,
    "wght": 850,
-   "wdth": 60
+   "wdth": 85
   },
   {
-   "name": "Display Narrow Black",
+   "name": "Display Compact Black",
    "opsz": 32,
    "wght": 900,
-   "wdth": 60
+   "wdth": 85
   },
   {
    "name": "Display Light",
@@ -231,46 +231,46 @@
    "wdth": 100
   },
   {
-   "name": "Display Wide Light",
+   "name": "Display Extended Light",
    "opsz": 32,
    "wght": 300,
-   "wdth": 125
+   "wdth": 115
   },
   {
-   "name": "Display Wide Regular",
+   "name": "Display Extended Regular",
    "opsz": 32,
    "wght": 400,
-   "wdth": 125
+   "wdth": 115
   },
   {
-   "name": "Display Wide Medium",
+   "name": "Display Extended Medium",
    "opsz": 32,
    "wght": 520,
-   "wdth": 125
+   "wdth": 115
   },
   {
-   "name": "Display Wide SemiBold",
+   "name": "Display Extended SemiBold",
    "opsz": 32,
    "wght": 630,
-   "wdth": 125
+   "wdth": 115
   },
   {
-   "name": "Display Wide Bold",
+   "name": "Display Extended Bold",
    "opsz": 32,
    "wght": 730,
-   "wdth": 125
+   "wdth": 115
   },
   {
-   "name": "Display Wide ExtraBold",
+   "name": "Display Extended ExtraBold",
    "opsz": 32,
    "wght": 850,
-   "wdth": 125
+   "wdth": 115
   },
   {
-   "name": "Display Wide Black",
+   "name": "Display Extended Black",
    "opsz": 32,
    "wght": 900,
-   "wdth": 125
+   "wdth": 115
   }
  ],
  "features": [
@@ -4542,28 +4542,24 @@
   "family": "Raveo",
   "css": "fonts/raveo.css"
  },
- "compare": {
-  "family": "Raveo 1.1",
-  "url": "fonts/Raveo-1.1-letters.woff2"
- },
  "files": {
   "variable": {
    "name": "Raveo-VF.ttf",
-   "kb": 972
+   "kb": 1325
   },
   "web": {
    "name": "Raveo-VF.woff2",
-   "kb": 380
+   "kb": 446
   },
   "statics": 84,
   "italic": {
    "name": "Raveo-Italic-VF.ttf",
-   "kb": 1021
+   "kb": 1382
   },
   "zip": {
-   "url": "https://github.com/jakubfoglar/raveo/releases/download/v2.0/Raveo-2.0.zip",
-   "name": "Raveo-2.0.zip",
-   "kb": 13347
+   "url": "https://github.com/jakubfoglar/raveo/releases/download/v2.1/Raveo-2.1.zip",
+   "name": "Raveo-2.1.zip",
+   "kb": 13645
   }
  }
 }

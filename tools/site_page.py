@@ -5,8 +5,7 @@
 site/
   index.html              the page (kept in the repo, not generated)
   data.json               facts about the font: axes, named styles, characters, features, file sizes
-  fonts/                  the release's web fonts (roman and italic) and their stylesheet, plus a few letters of Raveo 1.1
-                          for the "what changed" comparison
+  fonts/                  the release's web fonts (roman and italic) and their stylesheet
   favicon.svg, og.png     the page's icon (the a with the tail) and the picture shown when the page is shared,
                           both drawn from the release's own fonts
 
@@ -23,7 +22,6 @@ import time
 import unicodedata
 from pathlib import Path
 
-from fontTools import subset
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
@@ -35,9 +33,7 @@ from pipeline import BUILD, ROOT, load_recipe  # noqa: E402
 import release  # noqa: E402
 
 SITE = ROOT / "site"
-OLD = ROOT / "reference" / "RaveoVF-1.1-shipped.ttf"
 GITHUB = "https://github.com/jakubfoglar/raveo"
-COMPARE_CHARS = "racesijRG1ďť„“;?gyft"            # letters the page sets in Raveo 1.1 next to the new ones
 
 # One sentence per language; a language is listed only if the font has every character of its sentence.
 LANGUAGES = [
@@ -139,7 +135,6 @@ def working(recipe=None):
     if slanted.exists():
         data["font"]["italic"] = f"/{slanted.relative_to(ROOT)}?v={int(slanted.stat().st_mtime)}"
         data["italic"] = {"angle": round(-TTFont(slanted)["post"].italicAngle, 1)}
-    data["compare"] = {"family": "Raveo 1.1", "url": f"/{OLD.relative_to(ROOT)}"}
     data["working"] = True
     return data
 
@@ -195,10 +190,10 @@ def _share_image(variable, slanted, out):
         room = width - 2 * margin
         page = Image.new("RGB", (width, height), INK)
         draw = ImageDraw.Draw(page)
-        name, base = flush("Raveo", "opsz=32,wght=520,wdth=125", room)
+        name, base = flush("Raveo", "opsz=32,wght=620,wdth=115", room)
         page.paste(name, (margin, 286 - base))
-        rows = [("A warm grotesque for interfaces, running text and headlines", 60),
-                ("Seven weights, three widths" + (", italics" if slanted else ""), 100), ("Variable, free and open source", 125)]
+        rows = [("A warm grotesque", 85),
+                ("Seven weights, three widths" + (", italics" if slanted else ""), 100), ("Variable, free and open source", 115)]
         for i, (text, wdth) in enumerate(rows):
             row, base = flush(text, f"opsz=32,wght=630,wdth={wdth}", room)
             page.paste(row, (margin, first + i * step + 62 - base))
@@ -225,9 +220,7 @@ def build():
     data["date"] = newest["date"]
 
     fonts = SITE / "fonts"
-    if fonts.exists():
-        shutil.rmtree(fonts)
-    fonts.mkdir(parents=True)
+    fonts.mkdir(parents=True, exist_ok=True)
     # The page loads the font in two parts: every European language with punctuation, arrows and common signs
     # in the first, the rare letters in the second, so that a visit downloads only what it shows.
     slanted = folder / "desktop" / "variable" / f"{slug}-Italic-VF.ttf"
@@ -236,21 +229,12 @@ def build():
         rules += release._web_parts(slanted, newest["family"], fonts, f"{slug}-Italic-VF", lambda path, kind: None, "", italic=True)
         data["italic"] = {"angle": round(-TTFont(slanted)["post"].italicAngle, 1)}
     css = fonts / f"{slug.lower()}.css"
-    css.write_text("\n".join(rules))
+    # Keep a returning visitor's cached fonts in sync with the new width range.
+    css.write_text("\n".join(rules).replace('.woff2"', f'.woff2?v={data["version"]}"'))
     data["font"] = {"family": newest["family"], "css": f"fonts/{css.name}"}
 
     _favicon(variable, SITE / "favicon.svg")
     _share_image(variable, slanted if slanted.exists() else None, SITE / "og.png")
-
-    old = TTFont(OLD)                                   # a few letters of Raveo 1.1, for the comparison tiles
-    options = subset.Options(layout_features=["kern", "mark", "mkmk", "ccmp"], notdef_outline=True, drop_tables=["DSIG"],
-                             name_IDs=["*"])              # with its copyright and licence lines
-    cutter = subset.Subsetter(options)
-    cutter.populate(text=COMPARE_CHARS)
-    cutter.subset(old)
-    old.flavor = "woff2"
-    old.save(fonts / "Raveo-1.1-letters.woff2")
-    data["compare"] = {"family": "Raveo 1.1", "url": "fonts/Raveo-1.1-letters.woff2"}
 
     archive = release.RELEASES / f"{newest['folder']}.zip"
     files = {"variable": {"name": variable.name, "kb": _kb(variable)},

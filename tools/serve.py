@@ -2,7 +2,7 @@
 
     python tools/serve.py            # http://localhost:4173/workbench/
 
-GET  /api/recipe          the saved recipe (recipe.json over the defaults)
+GET  /api/recipe          the saved legacy workbench settings
 GET  /api/fontinfo        axes, named styles, features and characters of the last built font
 GET  /api/site            the same and more, as the public page site/index.html wants it (open /site/?build)
 POST /api/outline         body: recipe + text, wght, opsz -> outlines for the live preview (no build)
@@ -17,7 +17,7 @@ GET  /api/findings        ?italic&opsz&wght&wdth -> what tools/kerning_review.py
                           the pairs the recipe moved most, the letter pairs standing closest
 GET  /api/releases        versions already exported, and the version the recipe names
 POST /api/export          body: recipe + version -> writes releases/<Family>-<version>/, returns the file list
-POST /api/recipe          body: recipe -> saves it as recipe.json
+POST /api/recipe          body: recipe -> saves it as build/workbench-recipe.json
 """
 import json
 import sys
@@ -32,6 +32,16 @@ from fontTools.ttLib import TTFont
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pipeline import (BUILD, DEFAULT_RECIPE, DISPLAY, ITALIC_SOURCE, POLE_KEYS, ROOT, TEXT, Pipeline, build,  # noqa: E402
                       load_recipe, normalize, style_weights, style_widths)
+
+# The older workbench can move masters freely. Raveo Lab and the current
+# release use fixed master drawings, so keep workbench saves separate.
+WORKBENCH_RECIPE = BUILD / "workbench-recipe.json"
+
+
+def workbench_recipe():
+    path = WORKBENCH_RECIPE if WORKBENCH_RECIPE.exists() else ROOT / "releases/Raveo-2.0/recipe.json"
+    return load_recipe(path)
+
 
 PORT = 4173
 EDITABLE = ("widths", "stem_adapt", "contrast", "square_dots", "terminal_angle", "aperture", "terminal_soften",
@@ -66,7 +76,7 @@ def warm():
 
 def fontinfo():
     """What the specimen page needs to know about the built font."""
-    slug = load_recipe()["family"].replace(" ", "")
+    slug = workbench_recipe()["family"].replace(" ", "")
     path = BUILD / "headline" / f"{slug}-VF.ttf"
     slanted = BUILD / "headline" / f"{slug}-Italic-VF.ttf"
     font = TTFont(path)
@@ -111,16 +121,16 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.path.startswith("/api/recipe"):
-            return self._json(load_recipe())
+            return self._json(workbench_recipe())
         if self.path.startswith("/api/releases"):
             import release
-            recipe = load_recipe()
+            recipe = workbench_recipe()
             return self._json({"family": recipe["family"], "version": release.version_label(recipe["version"]),
                                "releases": release.releases()})
         if self.path.startswith("/api/site"):
             import site_page
             try:
-                return self._json(site_page.working())
+                return self._json(site_page.working(workbench_recipe()))
             except FileNotFoundError:
                 return self._json({"error": "No font built yet. Save the recipe in the workbench, or run tools/pipeline.py."}, 404)
         if self.path.startswith("/api/findings"):
@@ -138,7 +148,7 @@ class Handler(SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def _recipe(self, body):
-        recipe = load_recipe()
+        recipe = workbench_recipe()
         recipe.update({k: v for k, v in body.items() if k in EDITABLE})
         narrow, _, wide = recipe["widths"]
         recipe["widths"] = [int(max(50, min(96, narrow))), 100, int(max(104, min(160, wide)))]
@@ -220,19 +230,22 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(report)
             if self.path.startswith("/api/export"):
                 import release
-                version = release.version_label(body.get("version") or load_recipe()["version"])
+                version = release.version_label(body.get("version") or workbench_recipe()["version"])
+                settings = self._recipe(body)
+                if (release.RELEASES / release.folder_name(settings, version)).exists():
+                    return self._json({"error": "Choose an unused version for this legacy workbench export."}, 409)
                 with lock:
-                    result = release.export(pipeline(), self._recipe(body), version=version,
+                    result = release.export(pipeline(), settings, version=version,
                                             italic=pipeline(True) if ITALIC_SOURCE.exists() else None)
-                saved = json.loads((ROOT / "recipe.json").read_text())      # remember the number for next time
+                saved = workbench_recipe()      # remember the number for next time
                 if saved.get("version") != version:
                     saved["version"] = version
-                    (ROOT / "recipe.json").write_text(json.dumps(saved, indent=2) + "\n")
+                    WORKBENCH_RECIPE.write_text(json.dumps(saved, indent=2) + "\n")
                 return self._json(result)
             if self.path.startswith("/api/recipe"):
                 recipe = self._recipe(body)
                 ordered = {k: recipe[k] for k in DEFAULT_RECIPE if k in recipe}
-                (ROOT / "recipe.json").write_text(json.dumps(ordered, indent=2) + "\n")
+                WORKBENCH_RECIPE.write_text(json.dumps(ordered, indent=2) + "\n")
                 return self._json({"saved": True})
             return self._json({"error": "not found"}, 404)
         except Exception as exc:  # report build failures to the page instead of dropping the request

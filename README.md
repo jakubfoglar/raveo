@@ -1,142 +1,97 @@
 # Raveo
 
-https://github.com/user-attachments/assets/a4b7cbc4-17b9-4f3b-8901-0388d001e9b5
+A warm grotesque for interfaces, text and headlines. Seven weights, three widths and an italic for every style. Designed by [Jakub Foglar](https://jakubfoglar.com) and built on [Inter](https://github.com/rsms/inter) by Rasmus Andersson.
 
-Raveo is a warm grotesque: a variable sans in seven weights and three widths, upright and italic, free
-and open source. It began as a fork of [Inter](https://github.com/rsms/inter) with an a that has a tail,
-an R with a curled leg and darker named weights. Version 2.0 adds a width axis, an italic for every style
-and sharper stroke endings.
+[Try Raveo](https://raveo.jakubfoglar.com/) · [Download the family](https://github.com/jakubfoglar/raveo/releases/latest) · [Watch the film](https://raveo.jakubfoglar.com/#film)
 
-[Specimen and tester](https://raveo.jakubfoglar.com) · [Download Raveo 2.0](https://github.com/jakubfoglar/raveo/releases/latest)
-
-![Raveo: a warm grotesque in seven weights and three widths, upright and italic, free and open source](docs/images/01-raveo.svg)
-
-![The line "Morning train to Kraków" at six widths, from 60 to 125](docs/images/03-width.svg)
-
-![The seven named weights, upright and italic](docs/images/04-weight.svg)
-
-![The line "Window seat, facing forward" in Narrow Bold Italic, Italic and Wide Medium Italic](docs/images/05-italic.svg)
-
-![A station's departures: three lines in the wide Medium, a table of trains with tabular figures, a headline in narrow capitals, the word Praha set large and the stops of one train](docs/images/06-in-use.svg)
-
-![The opening of an article: a headline, a paragraph with one line in italic, and the names of the four stops of the journey](docs/images/08-text.svg)
-
-![Inter and Raveo side by side: the a with a tail, the R with a curled leg, the r with a longer arm, the G with a spur, the 1 with a flag, the s with angled stroke endings](docs/images/02-letters.svg)
-
-![Inter above Raveo: round commas and round quotes](docs/images/07-details.svg)
+[![Raveo in motion, from the wordmark to the curves of the lowercase a](docs/images/raveo-2.1.gif)](https://raveo.jakubfoglar.com/#film)
 
 ## The family
 
-| Axis | Range | Named styles |
-| --- | --- | --- |
-| Weight `wght` | 300 to 900 | Light 300, Regular 400, Medium 520, SemiBold 630, Bold 730, ExtraBold 850, Black 900 |
-| Width `wdth` | 60 to 125 | Narrow 60, regular 100, Wide 125 |
-| Optical size `opsz` | 14 to 32 | the text drawing at 14, the Display drawing at 32 |
+The little tail on the **a** and the curled leg of the **R** sit side by side in the name. You’ll find the same rounded shapes in the commas and quotation marks.
 
-- **Two variable fonts**, upright and italic, and 84 static styles.
-- **Narrow and Wide.** The two ends of the width axis are new and still being refined; expect their shapes
-  and spacing to change in coming versions.
-- **Italic.** Every style, leaned 9.4 degrees.
-- **Optical size.** Every letter is drawn twice, for text and for display. Browsers and design apps choose
-  by size.
-- **Against Inter.** An a with a tail, an R with a curled leg, a longer arm on the r, stroke endings cut at
-  an angle, round commas and quotes. The G with a spur and the 1 with a flag are Inter's alternates, made
-  the default.
-- **Languages.** 826 characters: Latin script for Western, Central and Northern Europe, the Baltics,
-  Romanian and Turkish. No Cyrillic, Greek or Vietnamese.
+![Inter in grey and Raveo in black, comparing a, R, r, G, 1 and s](docs/images/02-letters.svg)
+
+| Axis | Range | Settings |
+| --- | --- | --- |
+| Weight `wght` | 300–900 | Light 300, Regular 400, Medium 520, SemiBold 630, Bold 730, ExtraBold 850, Black 900 |
+| Width `wdth` | 85–115 | Compact 85, regular width 100, Extended 115 |
+| Optical size `opsz` | 14–32 | Text 14, Display 32 |
+
+The variable fonts cover every position between these settings. The 84 static styles combine the seven weights, three widths and two optical sizes in upright and italic.
+
+![Morning train to Kraków set at six widths from Compact to Extended](docs/images/03-width.svg)
+
+![Seven weights shown in upright and italic](docs/images/04-weight.svg)
+
+Raveo covers Latin-script languages across Western, Central and Northern Europe, the Baltics, Romanian and Turkish. [Try the language samples](https://raveo.jakubfoglar.com/#languages) or [browse the characters](https://raveo.jakubfoglar.com/#characters).
+
+![A headline, running text, italics and a timetable from Prague to Vienna](docs/images/08-text.svg)
 
 ## Install
 
-Download the zip from [Releases](https://github.com/jakubfoglar/raveo/releases/latest), or take the files
-from [`releases/Raveo-2.0`](releases/Raveo-2.0).
+[Download the ZIP](https://github.com/jakubfoglar/raveo/releases/download/v2.1/Raveo-2.1.zip) or browse [the font files](releases/Raveo-2.1). Pick one desktop format for your apps.
 
-- `desktop/variable/`: `Raveo-VF.ttf` and `Raveo-Italic-VF.ttf`, for Figma, Keynote, Adobe apps and
-  browsers. Programs list them as "Raveo Variable".
-- `desktop/static/`: one file per named style, for programs without variable-font support (Word,
-  PowerPoint). Programs list them as "Raveo".
+- **Variable** — Install both files in [desktop/variable](releases/Raveo-2.1/desktop/variable). Select **Raveo Variable** in the font menu.
+- **Static** — For apps that need individual styles, install the ones you use from [desktop/static](releases/Raveo-2.1/desktop/static). Look for **Raveo** in the font menu.
 
-Install the one your programs can use. If Raveo 1.1 is installed, remove it first.
+Already using Raveo? Check the [upgrade notes](docs/release-2.1.md) before replacing files in existing layouts.
 
-## On a web page
+## On the web
 
-`web/` has the two variable files as WOFF2 and, in `web/static/`, every named style.
+Copy the two variable WOFF2 files from [web](releases/Raveo-2.1/web) beside your stylesheet. Use `font-stretch` to set the width. The browser can choose the optical size as the text size changes.
 
 ```css
-@font-face { font-family: "Raveo"; src: url("Raveo-VF.woff2") format("woff2");
-             font-weight: 300 900; font-stretch: 60% 125%; font-style: normal; }
-@font-face { font-family: "Raveo"; src: url("Raveo-Italic-VF.woff2") format("woff2");
-             font-weight: 300 900; font-stretch: 60% 125%; font-style: italic; }
+@font-face {
+  font-family: "Raveo";
+  src: url("Raveo-VF.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300 900;
+  font-stretch: 85% 115%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Raveo";
+  src: url("Raveo-Italic-VF.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 300 900;
+  font-stretch: 85% 115%;
+  font-display: swap;
+}
 
-body { font-family: "Raveo", sans-serif; }
-h1   { font-weight: 520; font-stretch: 125%; }
-.tag { font-weight: 730; font-stretch: 60%; }
-em   { font-style: italic; }
+body { font-family: "Raveo", sans-serif; font-optical-sizing: auto; }
+h1   { font-weight: 520; font-stretch: 115%; }
+.tag { font-weight: 730; font-stretch: 85%; }
 ```
 
-## Upgrading from 1.1
+## Building Raveo
 
-- The weight axis starts at 300. Thin and ExtraLight are gone.
-- Display styles belong to the family "Raveo"; there is no family "Raveo Display".
-- Quotes and commas are round.
-- Static fonts are TrueType, named `Raveo-<Style>.ttf`; the variable font is `Raveo-VF`, not `RaveoVF`.
-- Every character of 1.1 is still there, with the same line height. At the regular width only r, a, the
-  semicolon, the quotes and ď ť ľ are spaced differently.
-
-The 1.1 files stay in [`fonts/`](fonts) at their old paths, so pages that link them keep working.
-
-## Building it
-
-The masters in `sources/` are drawn by hand. `tools/pipeline.py` builds the family from them with the
-settings in `recipe.json`.
+The [Glyphs sources](sources), [recipe](recipe.json) and [drawing tools](tools/lab_font.py) produce the family. Use Python 3.12. The specimen’s sharing image also uses HarfBuzz’s `hb-view`.
 
 ```sh
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt    # Python 3.12
-.venv/bin/python tools/pipeline.py             # the upright variable font, into build/headline/
-.venv/bin/python tools/pipeline.py --italic    # the italic
-.venv/bin/python tools/release.py 2.0          # everything in releases/Raveo-2.0/, and the zip
-.venv/bin/python tools/site_page.py            # the specimen page in site/
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python tools/pipeline.py
+.venv/bin/python tools/pipeline.py --italic
 ```
 
-The sharing image of the page needs `hb-view` (HarfBuzz); everything else comes with the requirements.
-
-### The workbench
+The two builds go into `build/headline/`. To regenerate the entire release, including the static fonts, ZIP and specimen data, run the following from the repository root. The release command replaces the local output for that version.
 
 ```sh
-.venv/bin/python tools/serve.py                # http://localhost:4173/workbench/
+.venv/bin/python tools/release.py 2.1
+.venv/bin/python tools/test_release21.py
+.venv/bin/python tools/site_page.py
+.venv/bin/python tools/readme_images.py
 ```
 
-A local page for adjusting `recipe.json` and proofing the result.
+[**Raveo Lab**](lab/README.md) is a local editor for inspecting curves, adjusting points and proofing paragraphs. Run `.venv/bin/python tools/lab.py` and open [the Lab](http://127.0.0.1:4183/). Lab edits stay separate from the release. The earlier [workbench](workbench) uses the 2.0 drawing model.
 
-### Checking the spacing
+To review spacing against 2.0, run `.venv/bin/python tools/kerning_review.py measure`, then `.venv/bin/python tools/kerning_review.py`. The report is saved in `build/kerning/2.1/report.md`.
 
-```sh
-.venv/bin/python tools/kerning_review.py measure   # every pair of 209 characters in 48 styles
-.venv/bin/python tools/kerning_review.py           # the report: build/kerning/report.md
-```
-
-### Layout
-
-| | |
-| --- | --- |
-| `sources/` | Raveo's masters (Glyphs format): the upright family and the italic |
-| `recipe.json` | the settings a build is made from |
-| `tools/` | the pipeline (`pipeline.py`), the release (`release.py`), the page (`site_page.py`), the workbench server (`serve.py`), the spacing review (`kerning_review.py`) |
-| `workbench/` | the tuning page |
-| `site/` | the specimen page |
-| `releases/` | finished fonts, one folder per version |
-| `fonts/` | Raveo 1.1, as released in 2024 |
-
-`sources/raveo-italic.glyphs` is made by `tools/make_italic.py` from Inter's italic source
-([rsms/inter](https://github.com/rsms/inter) at `66647c0`, version 4.1) and needs rebuilding only when
-the upright source changes.
+The italic source is derived from [Inter 4.1](https://github.com/rsms/inter/tree/66647c0) with [make_italic.py](tools/make_italic.py). The [font log](FONTLOG.md) records the family’s history. Earlier files remain available in [releases](releases) and [fonts](fonts).
 
 ## Licence
 
-[SIL Open Font License 1.1](LICENSE.txt): free to use, embed, modify and redistribute, also commercially.
-It may not be sold on its own, and modified versions must keep the licence.
+Raveo is free to use, embed, modify and redistribute under the [SIL Open Font License 1.1](LICENSE.txt), including in commercial work. It may not be sold on its own. Modified fonts must keep the licence and use a different name. “Raveo” is a Reserved Font Name. Subsetting or converting the fonts without changing the letters is permitted under the name Raveo.
 
-"Raveo" is a Reserved Font Name: a modified version needs another name. Subsetting the fonts or
-converting them to another format, without changing the letters, is permitted under the name Raveo.
-
-Designed by [Jakub Foglar](https://jakubfoglar.com). Based on Inter by Rasmus Andersson and the Inter
-Project Authors. History in [FONTLOG.md](FONTLOG.md).
+Designed by [Jakub Foglar](https://jakubfoglar.com). Based on Inter by Rasmus Andersson and the Inter Project Authors.

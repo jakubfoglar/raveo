@@ -3,6 +3,15 @@
 Raveo is a sans-serif family for interfaces and headlines, derived from Inter and released under the
 SIL Open Font License 1.1.
 
+## 2.1 (December 2026)
+
+- Compact (85) and Extended (115) are the endpoints of the width axis. The regular width stays at 100.
+- Refined the double-storey a across weights and widths, especially in Compact Black Italic.
+- Adjusted the joins of h, n, m and u, the opening of e and the italic f, r and t.
+- Adjusted spacing around Ra and its accented forms, diagonal pairs and punctuation.
+
+See the [upgrade notes](docs/release-2.1.md) for existing projects.
+
 ## 2.0 (November 2026)
 
 - A width axis, 60 to 125, with Narrow and Wide as named styles at every weight. The two ends are new and

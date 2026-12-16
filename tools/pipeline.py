@@ -85,7 +85,7 @@ SUBSETS["full"] = None                           # every character Raveo exports
 SUBSETS["latin-ext"] = [r for r in SUBSETS["european"] if r not in SUBSETS["latin"]] + [(0x100, 0x151), (0x154, 0x17F)]
 
 # Settings given separately for the narrowest width, the normal width (Raveo itself) and the widest.
-POLE_KEYS = ("stem_adapt", "contrast", "contrast_follow", "terminal_angle", "aperture", "terminal_soften", "squareness",
+POLE_KEYS = ("stem_adapt", "contrast", "contrast_heavy", "contrast_follow", "terminal_angle", "aperture", "terminal_soften", "squareness",
              "smoothing", "spacing", "logo_r", "logo_a")
 ROUND_TICK = "commaaccentright.cn.round"                    # the d-caron tick drawn like the round comma
 CARON_GLYPHS = ("dcaron", "tcaron", "lcaron", "Lcaron")     # letters with the upright tick: ď ť ľ Ľ
@@ -112,6 +112,8 @@ DEFAULT_RECIPE = {
     "text": {},                               # settings that differ at the text size, e.g. {"spacing": ...}
     "stem_adapt": poles(0.25, 0.25, 0.25),    # 0 = stems identical at every width, 1 = stems scale with width
     "contrast": poles(0, 0, 0),               # weight offset for horizontal strokes; negative = thinner
+    "contrast_heavy": poles(0, 0, 0),         # the same offset, reached at the heaviest weight and growing from nothing at
+                                              # Regular: a narrow bold needs thinner arches and bars than a narrow light
     "contrast_follow": poles(0, 0, 0),        # 0 = horizontals keep the weight's own thickness at every width,
                                               # 1 = they thin and thicken with the stems, as in a regular width of the same stem
     "weight_spread": False,                   # true = a narrow width that cannot reach the heaviest weight spreads what it
@@ -138,6 +140,7 @@ DEFAULT_RECIPE = {
     "logo_r_over": 0,                         # share of its extra length by which the wordmark r's arm reaches over a round
                                               # letter after it (o, e, a); 0 = the arm's tip stays as far away as Raveo's did
     "logo_a": poles(0.4, 0.0, 0.8),           # 0 = Raveo's a, 1 = the wordmark's a, with a more open bowl
+    "a_joins": False,                         # true = every smooth join of the a is kept smooth, however far it was bent
     "leg": False,                             # true = the leg of the R is laid out again at every width (tools/leg.py)
     "round_commas": True,                     # round quotes, commas and the tick of ď ť ľ Ľ; false = square
     # The italic only. "upright" = Raveo's roman letter leaned over, "cursive" = the letter as Inter's italic writes it:
@@ -146,6 +149,14 @@ DEFAULT_RECIPE = {
     "italic_round_dots": True,                # round dots stay round in the italic instead of leaning into ovals
     "slant_compensation": 0.66,               # leaned-over letters get the stroke correction of a drawn italic: share of what
                                               # the slant adds to or takes from a curved stroke that is taken back (Inter: 0.66)
+    "slant_keep": 0.0,                        # the italic at other widths. A width takes a letter's x from one weight and its y
+                                              # from another, and a drawn italic's correction for the slant sits in how the two
+                                              # belong together: narrow letters lose most of it, wide ones gain. 1 = the
+                                              # correction is laid whole onto the roman at that width; 0 = left as it falls
+    "slant_narrow": 0.0,                      # how much stronger that correction is in a narrow letter, per unit of narrowing:
+                                              # its strokes stand steeper and the same move thins them less
+    "slant_mix": {},                          # letters whose italic has other points than the roman (s) cannot be done that way:
+                                              # {letter: share of the correction added per 1000 units between the two weights}
     "square_dots": False,                     # false = round dots, matching the round commas
     # Letters whose curved stroke ends are re-cut. f, j, t and y are left out on purpose: their hooks keep Raveo's upright cut.
     "terminal_glyphs": ["a", "c", "e", "g", "r", "s", "C", "G", "S",
@@ -372,6 +383,8 @@ class Pipeline:
         self.forms = {name: str(letters) for name, letters in dict(noted.get("forms", {})).items()}
         display = Source(self.font, ids[DISPLAY], **slant[DISPLAY])
         self.sources = {DISPLAY: display, TEXT: Source(self.font, ids[TEXT], like=display, **slant[TEXT])}
+        if italic and SOURCE.exists():
+            self._measure_correction(GSFont(str(SOURCE)))
         self.data = display.data                # for questions about structure, which both sizes share
         # Raveo switched off some European letters that are still drawn in its source (ő ű ğ æ ø ð œ ă « » ...).
         # Switch them back on so the family covers European Latin.
@@ -394,6 +407,52 @@ class Pipeline:
         self.r_letters = [n for n in self.guarded if n in ("r", "rcaron", "racute")]
         self._kern_src = {}
         self.load_seconds = time.time() - started
+
+    def _measure_correction(self, roman):
+        """The roman's points for every letter Inter's italic corrected: per optical size, name -> (x, y) by master.
+
+        The italic with its slant taken out, less the roman, is what Inter moved. Kept only for letters that
+        have the roman's points and were corrected at all (a zero or an H was not).
+        """
+        for size, source in self.sources.items():
+            upright = Source(roman, tuple(next(m.id for m in roman.masters if list(m.axes) == [size, weight]) for weight in (100, 400, 900)))
+            source.upright = {}
+            for name, data in source.drawn.items():
+                other = upright.drawn.get(name)
+                if name in self.plain or other is None or source.data.get(name) is not data or not data.n_nodes \
+                        or not (data.compatible and other.compatible and _same_structure(data, other)):
+                    continue
+                if np.array(data.x).shape != np.array(other.x).shape:
+                    continue
+                moved = (np.array(data.x) - np.array(other.x))[:, data.node_idx]
+                if np.ptp(moved, axis=1).max() > 2:
+                    source.upright[name] = (np.array(other.x) + np.median(moved, axis=1, keepdims=True), np.array(other.y))
+
+    def _keep_correction(self, source, data, name, loc, x, y, keep, more=1.0):
+        """Lay Inter's correction for the slant onto a letter at another width.
+
+        A width takes x from one weight and y from another. The correction is mostly points sliding along
+        their curve to where a slanted shape has its extremes, and a little thinning across it; taken from two
+        weights, the slides no longer follow the curve and the thinning is lost (narrow) or doubled (wide).
+        So the roman is taken at this width instead, and the correction of the one weight that has this
+        style's stem is added to it, each path's share scaled as that path was scaled. `more` strengthens it:
+        a squeezed letter's strokes stand steeper, and the same move thins them less.
+        """
+        roman = source.upright.get(name)
+        if roman is None:
+            return
+        rx, ry = roman
+        like = self.weight_for_stem(loc["stem"], loc["opsz"])
+        base_x, base_y = lerp3(rx, like), lerp3(ry, like)
+        here_x, here_y = lerp3(rx, loc["w_x"]), lerp3(ry, loc["w_y"])
+        move_x, move_y = lerp3(data.x, like) - base_x, lerp3(data.y, like) - base_y
+        for start, count, _, _ in data.paths:
+            part = slice(start, start + count)
+            wide, high = np.ptp(base_x[part]), np.ptp(base_y[part])
+            fx = more * np.ptp(here_x[part]) / wide if wide > 1 else more
+            fy = more * np.ptp(here_y[part]) / high if high > 1 else more
+            x[part] += keep * (here_x[part] + move_x[part] * fx - x[part])
+            y[part] += keep * (here_y[part] + move_y[part] * fy - y[part])
 
     def logo_a(self, opsz):
         """The wordmark's a as moves from Raveo's a, measured once per optical size at the wordmark's own style."""
@@ -433,7 +492,8 @@ class Pipeline:
         level = internal + loc["contrast_follow"] * (self.weight_for_stem(stem * s ** adapt, opsz) - internal)
         loc["cursive"] = "".join(sorted(k for k, v in (recipe.get("italic_forms") or {}).items() if v == "cursive")) if self.forms else ""
         loc.update({"weight": nominal, "drawn_weight": round(weight), "internal": internal, "width": width, "s": s, "w_x": w_x,
-                    "w_y": level + loc["contrast"], "stem": stem * s ** adapt, "opsz": opsz,
+                    "w_y": level + loc["contrast"] + loc["contrast_heavy"] * max(0.0, min(1.0, (nominal - 400) / (recipe["weights"][-1] - 400))),
+                    "stem": stem * s ** adapt, "opsz": opsz,
                     "regular_stem": float(stems[1]) * s ** adapt,
                     "slant": (self.sources[opsz].slope, float(lerp3(self.sources[opsz].shifts, internal)))})
         return loc
@@ -544,6 +604,9 @@ class Pipeline:
         drawn_as = plan["alias"].get(name, name)
         data = source.data[drawn_as]
         x, y, adv = data.at(loc["w_x"], loc["w_y"])
+        if recipe.get("slant_keep") and loc["w_x"] != loc["w_y"] and getattr(source, "upright", None):
+            self._keep_correction(source, data, drawn_as, loc, x, y, recipe["slant_keep"],
+                                  1 + recipe.get("slant_narrow", 0) * max(0.0, 1 - loc["s"]))
         x = x * loc["s"]
         adv = adv * loc["s"]
         raveo_a = name == "a" and not drawn_as.endswith(CURSIVE)   # Inter's one-storey a takes none of what is done to Raveo's
@@ -582,10 +645,13 @@ class Pipeline:
                 adv += self.logo_a(loc["opsz"]).apply(x, y, x0, loc["logo_a"], light)
             if raveo_a:
                 bowl.shape(x, y, letter, loc["s"])
-                fix_smooth(data, x, y)                 # moving points can pull handles out of line
+                # Moving points can pull handles out of line. In narrow bold styles the wordmark's a bends the
+                # underside of its bowl stroke by more than a corner's worth; "a_joins" straightens that too.
+                fix_smooth(data, x, y, force=bool(recipe.get("a_joins")))
             if source.slope and recipe.get("slant_compensation"):
                 # Letters that are only leaned over get what a drawn italic has: see curves.slant_compensate.
                 share = 1.0 if drawn_as in self.plain else loc["logo_r"] if name == "r" else 0.0
+                share += (recipe.get("slant_mix") or {}).get(name, 0) * (loc["w_x"] - loc["w_y"]) / 1000
                 if share:
                     slant_compensate(data, x, y, share * recipe["slant_compensation"] * loc["stem"] * source.slope / 4,
                                      self.plain.get(drawn_as))
@@ -1213,6 +1279,13 @@ def print_quality(pipeline, recipe, title):
               f"   worst kink {row['worst_kinks'][0][0]} deg ({row['worst_kinks'][0][2]})")
 
 
+def engine(recipe, italic=False):
+    if recipe.get("drawing_set") == "raveo-2.1":
+        from lab_font import LabPipeline
+        return LabPipeline(italic=italic)
+    return Pipeline(italic=italic)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--recipe", default=None)
@@ -1224,7 +1297,7 @@ def main():
     args = ap.parse_args()
     overrides = {k: parse_value(v) for k, v in (item.split("=", 1) for item in args.set)}
     recipe = load_recipe(args.recipe, overrides)
-    pipeline = Pipeline(italic=args.italic)
+    pipeline = engine(recipe, italic=args.italic)
     if args.report:
         print_quality(pipeline, {**recipe, **PLAIN}, "Width scaling only (no smoothing, no design operations):")
         print_quality(pipeline, recipe, "With the recipe:")

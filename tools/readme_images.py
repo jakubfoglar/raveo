@@ -117,8 +117,8 @@ def build(inter_path=None):
 
     # 1. The name.
     p = Panel("dark")
-    size = roman.size_for("Raveo", inner * 1.035, wght=520, wdth=125)
-    p.put(roman, "Raveo", size, M - size * 0.045, 560, wght=520, wdth=125)
+    size = roman.size_for("Raveo", inner * 1.035, wght=620, wdth=115)
+    p.put(roman, "Raveo", size, M - size * 0.045, 560, wght=620, wdth=115)
     p.rule(M, 716, inner)
     p.put(roman, "A warm grotesque in seven weights and three widths", 30, M, 772, **small)
     p.put(roman, "upright and italic, free and open source", 30, M, 814, "quiet", **small)
@@ -155,8 +155,8 @@ def build(inter_path=None):
 
     # 3. The width axis.
     p = Panel("dark")
-    text, steps = "Morning train to Kraków", (60, 75, 90, 100, 112, 125)
-    size = roman.size_for(text, inner - 130, wght=630, wdth=125)
+    text, steps = "Morning train to Kraków", (85, 92, 100, 105, 110, 115)
+    size = roman.size_for(text, inner - 130, wght=630, wdth=115)
     for k, width in enumerate(steps):
         y = 168 + k * 126
         p.rule(M, y - 98, inner)
@@ -179,8 +179,8 @@ def build(inter_path=None):
 
     # 5. The italic at three widths.
     p = Panel("dark")
-    for k, (location, name) in enumerate(((dict(wght=730, wdth=60), "Narrow Bold Italic"), (dict(wght=400, wdth=100), "Italic"),
-                                          (dict(wght=520, wdth=125), "Wide Medium Italic"))):
+    for k, (location, name) in enumerate(((dict(wght=730, wdth=85), "Compact Bold Italic"), (dict(wght=400, wdth=100), "Italic"),
+                                          (dict(wght=520, wdth=115), "Extended Medium Italic"))):
         text, top = "Window seat, facing forward", 62 + k * 270
         size = min(190, italic.size_for(text, inner, **location))
         p.rule(M, top, inner)
@@ -192,12 +192,12 @@ def build(inter_path=None):
     p = Panel("dark")
     left, right = M, 860
     for k, line in enumerate(("Every morning a train leaves", "Prague for Vienna. Four hours,", "one dining car, one river.")):
-        p.put(roman, line, 44, left, 128 + k * 54, wght=520, wdth=125)
-    word = min(200, roman.size_for("Praha", W - M - right - 40, wght=520, wdth=125))
+        p.put(roman, line, 40, left, 128 + k * 54, wght=620, wdth=115)
+    word = min(200, roman.size_for("Praha", W - M - right - 40, wght=620, wdth=115))
     foot, cap, pitch = 830, 0.7275, 0.9           # the headline stands on the last line of the stops and is as tall as the word
-    poster = (foot - 618 + cap * word) / (2 * pitch + cap)
+    poster = min((foot - 618 + cap * word) / (2 * pitch + cap), roman.size_for("NIGHT TRAINS", right-left-42, wght=760, wdth=85))
     for k, line in enumerate(("NIGHT TRAINS", "ARE BACK,", "AND FULL")):
-        p.put(roman, line, poster, left - poster * 0.02, foot - (2 - k) * pitch * poster, wght=760, wdth=60)
+        p.put(roman, line, poster, left - poster * 0.02, foot - (2 - k) * pitch * poster, wght=760, wdth=85)
     rows = (("07:42", "RJ 71", "Wien Hbf", "3"), ("07:55", "EC 172", "Berlin Hbf", "1"), ("08:04", "R 941", "Kolín", "6"),
             ("08:12", "EC 111", "Kraków Główny", "2"), ("08:31", "Ex 143", "Ostrava hl. n.", "5"))
     columns = (right, right + 130, right + 290, W - M)
@@ -207,9 +207,9 @@ def build(inter_path=None):
         y = 150 + k * 52
         p.rule(right, y - 38, W - M - right)
         for x, cell in zip(columns, row):
-            p.put(roman, cell, 27, x, y, align="right" if x == columns[-1] else "left", features={"tnum": True}, wght=520, wdth=125)
+            p.put(roman, cell, 23, x, y, align="right" if x == columns[-1] else "left", features={"tnum": True}, wght=620, wdth=115)
     p.rule(right, 150 + len(rows) * 52 - 38, W - M - right)
-    p.put(roman, "Praha", word, right - word * 0.05, 618, wght=520, wdth=125)
+    p.put(roman, "Praha", word, right - word * 0.05, 618, wght=620, wdth=115)
     p.put(roman, "The Railjet to Vienna calls at", 22, right, 668, "quiet", **small)
     for k, (place, time) in enumerate((("Pardubice hl. n.", "08:41"), ("Brno hl. n.", "10:16"), ("Břeclav", "10:49"), ("Wien Hbf", "11:49"))):
         y = 716 + k * 38
@@ -226,7 +226,7 @@ def build(inter_path=None):
         p.put(roman, line, head, M - 4, first + k * 108, wght=520, wdth=108)
     lines = ([(roman, "The 07:42 leaves Prague from platform three and is in")],
              [(roman, "Vienna by ten to twelve. You could fly it in fifty")],
-             [(roman, "minutes; almost nobody on this train would. There is a")],
+             [(roman, "minutes. Almost nobody on this train would. There is a")],
              [(roman, "dining car, a river that keeps turning up on the left,")],
              [(roman, "and four hours in which nothing is asked of you.")],
              [(italic, "Moravia goes by in fields and church towers.")],

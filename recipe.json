@@ -3,16 +3,57 @@
   "weights": [
     300,
     400,
+    620,
     900
   ],
   "widths": [
-    60,
+    85,
     100,
-    125
+    115
   ],
   "optical_sizes": [
     14,
     32
+  ],
+  "named_weights": [
+    [
+      300,
+      "Light"
+    ],
+    [
+      400,
+      "Regular"
+    ],
+    [
+      520,
+      "Medium"
+    ],
+    [
+      630,
+      "SemiBold"
+    ],
+    [
+      730,
+      "Bold"
+    ],
+    [
+      850,
+      "ExtraBold"
+    ],
+    [
+      900,
+      "Black"
+    ]
+  ],
+  "named_widths": [
+    [
+      85,
+      "Compact"
+    ],
+    [
+      115,
+      "Extended"
+    ]
   ],
   "text": {
     "spacing": {
@@ -44,12 +85,12 @@
     "wide": 18
   },
   "aperture": {
-    "condensed": 34,
+    "condensed": 32,
     "normal": 34,
-    "wide": 58
+    "wide": 46
   },
   "terminal_soften": {
-    "condensed": 0.6,
+    "condensed": 0.8,
     "normal": 0.85,
     "wide": 0.85
   },
@@ -66,7 +107,7 @@
   "spacing": {
     "condensed": 0,
     "normal": 0,
-    "wide": -14
+    "wide": -7
   },
   "light_spacing": 1,
   "spacing_by_side": true,
@@ -83,9 +124,9 @@
   "diagonals": 1,
   "diagonal_taper": 0.05,
   "logo_r": {
-    "condensed": 0.8,
+    "condensed": 0.62,
     "normal": 0.6,
-    "wide": 0.75
+    "wide": 0.69
   },
   "logo_r_over": 0.55,
   "logo_a": {
@@ -95,6 +136,13 @@
   },
   "leg": true,
   "round_commas": true,
+  "italic_forms": {
+    "a": "upright",
+    "e": "upright",
+    "f": "upright"
+  },
+  "italic_round_dots": true,
+  "slant_compensation": 0.66,
   "square_dots": false,
   "terminal_glyphs": [
     "a",
@@ -165,7 +213,14 @@
     }
   },
   "subset": "full",
-  "version": "2.0",
+  "version": "2.1",
   "copyright": "Copyright 2024-2026 Jakub Foglar (https://jakubfoglar.com). Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)",
-  "designer": ""
+  "designer": "",
+  "slant_keep": 1,
+  "slant_narrow": 1,
+  "slant_mix": {
+    "s": 2.2,
+    "S": 1.6
+  },
+  "drawing_set": "raveo-2.1"
 }

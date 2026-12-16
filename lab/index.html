@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raveo Lab</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/lab.css">
+<script type="module" src="/lab.js"></script>
+</head>
+<body>
+<header>
+  <h1><svg width="29" height="28" viewBox="0 0 29 28" aria-hidden="true"><path fill="currentColor" d="M0 26V2h5v24zM7 26V2h6v24zM15 26l5-24h8l-5 24z"/></svg>Raveo Lab</h1>
+  <div class="group" id="views"><button id="glyphView" aria-pressed="true">Editor</button><button id="sampleView" aria-pressed="false">Text samples</button></div>
+  <div class="grow"></div>
+  <button id="compare">Compare 2.0</button>
+  <small id="state" role="status">Loading masters…</small>
+  <div class="group">
+    <button id="undo" aria-label="Undo" title="Undo (⌘Z)">↶</button><button id="redo" aria-label="Redo" title="Redo (⇧⌘Z)">↷</button>
+  </div>
+  <button id="save">Save</button>
+  <button id="build" class="primary">Build font <span>↗</span></button>
+</header>
+<div id="message" hidden role="alert"></div>
+<main id="lab" inert>
+  <section class="switches">
+    <div class="glyphs" id="shortcuts"></div>
+    <select id="glyph" aria-label="Choose glyph"></select>
+    <div id="readingTools" class="row">
+      <select id="story" aria-label="Sample language"><option value="en">English</option><option value="cs">Čeština</option></select>
+      <select id="edition" aria-label="Sample font"><option value="font">Lab 2.1 · last build</option><option value="release">Raveo 2.0</option></select>
+      <label><input id="useKerning" type="checkbox" checked>Kerning</label>
+      <button id="night" aria-pressed="false" aria-label="Invert samples" title="Invert samples">◐</button>
+    </div>
+    <div class="grow"></div>
+    <div class="group" id="face"><button data-face="roman">Roman</button><button data-face="italic"><i>Italic</i></button></div>
+    <div class="group" id="optical"><button data-o="14">Text</button><button data-o="32">Display</button></div>
+  </section>
+  <div class="workspace">
+    <article id="paper" spellcheck="false">
+      <div class="folio mono"><span id="folio"></span><span id="location"></span></div>
+      <div class="headline" role="textbox" aria-label="Headline" contenteditable="plaintext-only"></div>
+      <div class="intro" role="textbox" aria-label="Introduction" contenteditable="plaintext-only"></div>
+      <div class="columns">
+        <div>
+          <div class="subhead" role="textbox" aria-label="Section heading" contenteditable="plaintext-only"></div>
+          <p role="textbox" aria-label="First paragraph" contenteditable="plaintext-only"></p>
+          <p role="textbox" aria-label="Second paragraph" contenteditable="plaintext-only"></p>
+        </div>
+        <div>
+          <div class="quote" role="textbox" aria-label="Italic passage" contenteditable="plaintext-only"></div>
+          <p role="textbox" aria-label="Third paragraph" contenteditable="plaintext-only"></p>
+        </div>
+      </div>
+      <div class="pairs" role="textbox" aria-label="Kerning examples" contenteditable="plaintext-only"></div>
+    </article>
+    <div class="stage">
+      <section class="drawing">
+        <div class="toolbar">
+          <button id="points" aria-pressed="true" title="Toggle points (P)"><svg viewBox="0 0 16 16"><path d="M2 14Q2 2 14 2"/><path d="M2 12V2h11" stroke-dasharray="2 2"/><circle cx="2" cy="2" r="1.5"/><circle cx="14" cy="2" r="1.5"/><circle cx="2" cy="14" r="1.5"/></svg>Points</button>
+          <button id="comb" aria-pressed="false" title="Show curvature comb (C)"><svg viewBox="0 0 16 16"><path d="M2 14Q2 2 14 2M2 14h5M3 9l5 2M6 5l4 4M10 3l2 5M14 2v5"/></svg>Curvature</button>
+          <button id="measure" aria-pressed="false" title="Hover across the outline to measure ink runs">Measure</button>
+          <select id="overlay" aria-label="Reference outline">
+            <option value="">No overlay</option><option value="release">Raveo 2.0</option><option value="inter">Inter 4.1 · normal</option><option value="logo">Wordmark · a</option><option value="original">Lab baseline</option>
+          </select>
+          <div class="grow"></div>
+          <div class="group zoom"><button id="minus" aria-label="Zoom out">−</button><button id="fit" title="Fit drawing">100%</button><button id="plus" aria-label="Zoom in">+</button></div>
+        </div>
+        <svg id="editor" role="application" aria-label="Glyph editor. Drag points or handles, arrow keys nudge, Shift nudges by ten, space and drag to pan." tabindex="0"></svg>
+        <div class="readout mono"><span id="coords"></span><span id="inspect"></span></div>
+      </section>
+      <section class="proof">
+        <div class="row"><h2>Live proof</h2><span class="grow"></span>
+          <select id="presets" aria-label="Specimen presets">
+            <option>Signature</option><option>Rhythm</option><option>Czech</option><option>Headlines</option><option>Italics</option><option>Pairs</option><option>Custom</option>
+          </select>
+          <label><input id="kern" type="checkbox" checked>Kerning</label>
+          <button id="reverse" title="Invert proof" aria-pressed="false" aria-label="Invert proof">◐</button>
+        </div>
+        <input id="sample" aria-label="Edit proof text" maxlength="160" spellcheck="false" value="Raveo  radio  Reason  Praha">
+        <svg id="line" role="img"></svg>
+        <div class="row"><small id="proofNote"></small><span class="grow"></span><a id="download" href="/api/font?cut=roman" download="RaveoLab-VF.ttf">Last build ↓</a></div>
+      </section>
+    </div>
+    <aside>
+      <section>
+        <div class="row"><h2>Masters</h2><span class="grow"></span><span id="mode" class="mono"></span></div>
+        <div id="matrix"></div>
+        <label class="axis">Weight <input id="weight" type="range" min="300" max="900" value="620"><output for="weight"></output></label>
+        <label class="axis">Width <input id="width" type="range" min="85" max="115" value="115"><output for="width"></output></label>
+        <div id="interpolation" hidden>Preview only. <button id="nearest">Edit nearest master</button></div>
+      </section>
+      <section id="typesetting">
+        <div class="row"><h2>Typesetting</h2><span class="grow"></span><button class="link" id="restoreCopy">Reset text</button></div>
+        <label class="axis">Heading<input id="headlineSize" type="range" min="32" max="160" value="94"><output for="headlineSize"></output></label>
+        <label class="axis">Body<input id="bodySize" type="range" min="12" max="32" value="18"><output for="bodySize"></output></label>
+        <label class="axis">Leading<input id="leading" type="range" min="1" max="2" step=".05" value="1.45"><output for="leading"></output></label>
+        <label><input type="checkbox" id="matchBody">Match body to heading axes</label>
+        <small id="bodyNote"></small>
+        <small>Click any text to edit it for this session. Build each cut to preview font edits here.</small>
+      </section>
+      <section class="editing">
+        <div class="row"><h2>Point</h2><span class="grow"></span><span id="pointTitle" class="mono">Select a node</span></div>
+        <div class="fields">
+          <label>X<input type="number" id="x" aria-label="Point X" min="-4096" max="6144"></label>
+          <label>Y<input type="number" id="y" aria-label="Point Y" min="-4096" max="6144"></label>
+        </div>
+        <div class="row"><label><input type="checkbox" id="lock" checked>Lock tangents</label><span class="grow"></span><button class="link" id="reset">Reset glyph</button></div>
+      </section>
+      <section class="editing">
+        <div class="row"><h2>Spacing</h2><span class="grow"></span><span id="advance" class="mono"></span></div>
+        <div class="fields">
+          <label>Left<input id="lsb" type="number" step="1" aria-label="Left sidebearing"></label>
+          <label>Right<input id="rsb" type="number" step="1" aria-label="Right sidebearing"></label>
+        </div>
+        <div class="pair">
+          <svg id="pairView" role="img" aria-label="Pair proof"></svg>
+          <label>Pair<input id="pair" value="Ra" maxlength="2" spellcheck="false"></label>
+          <label>Kern<input type="number" id="pairValue" step="1"></label>
+        </div>
+        <small id="pairNote"></small>
+      </section>
+    </aside>
+  </div>
+</main>
+<dialog id="sheet">
+  <div class="row"><h2>Raveo 2.0 vs. last Lab build</h2><span class="grow"></span><button id="close">Close</button></div>
+  <input id="compareText" aria-label="Compare text" maxlength="90" value="Raveo  radio  Reason  Praha">
+  <div id="rows"></div>
+  <small>Both fonts use the same axis values. Build each edited cut to include your latest changes.</small>
+</dialog>
+<footer><span>Raveo Lab  /  2048 UPM</span><span>Arrows to nudge · Shift ×10 · Space + drag to pan · P for points · C for curvature</span></footer>
+</body>
+</html>

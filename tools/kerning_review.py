@@ -1,7 +1,7 @@
 """A review of the spacing between every pair of characters, in the fonts as they are built.
 
     python tools/kerning_review.py measure     # every pair in every style, about ten minutes
-    python tools/kerning_review.py             # the report, into build/kerning/report.md
+    python tools/kerning_review.py             # the report, into build/kerning/2.1/report.md
 
 `measure` shapes every pair of CHARS with HarfBuzz in each style (so kerning and contextual forms are
 those a reader gets), and takes three numbers per pair, in thousandths of the em:
@@ -11,17 +11,16 @@ those a reader gets), and takes three numbers per pair, in thousandths of the em
     white    the average white between them over the height they share, counting no deeper than DEPTH
              into either letter: what the eye reads as the space between two letters
 
-It measures the release and, beside it, a reference: the same source built with every design
-operation off, so only scaled to the width. The report lists where the two differ:
+It compares the 2.1 release with 2.0 at the same axis coordinates. The report lists where the two differ:
 
-    what the recipe changed   split into what belongs to a letter's side (it was redrawn) and what is
+    changes from 2.0   split into what belongs to a letter's side (it was redrawn) and what is
                               left over for the pair (its kerning moved)
     closer than regular       pairs that lose much of their share of the spacing at a narrow or wide width
     italic and roman          the italic sets as wide as the roman, so its pairs should match
     closest pairs             under 0.3 of a stem now and not in the reference
 
 Italic outlines are sheared upright before measuring, so distances are taken along the slant.
-Results are kept in build/kerning/ (one file per style); the report and the workbench's Proofs tab
+Results are kept in build/kerning/2.1/ (one file per style); the report and the workbench's Proofs tab
 read them from there.
 """
 import json
@@ -34,8 +33,8 @@ import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "build" / "kerning"
-RELEASE = ROOT / "releases" / "Raveo-2.0" / "desktop" / "variable"
+OUT = ROOT / "build" / "kerning" / "2.1"
+RELEASE = ROOT / "releases" / "Raveo-2.1" / "desktop" / "variable"
 
 UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" "ÁČĎÉĚÍŇÓŘŠŤÚŮÝŽÄÖÜĽĹŔÔĄĆĘŁŃŚŹŻÀÂÇÈÊËÎÏÙÛŒÆÑØÅŐŰȘĞİŞ"
 LOWER = "abcdefghijklmnopqrstuvwxyz" "áčďéěíňóřšťúůýžäöüßľĺŕôąćęłńśźżàâçèêëîïùûœæñøåőűșğış"
@@ -51,8 +50,8 @@ BAND, Y0, Y1 = 8, -320, 1120          # height of a band and the range covered, 
 BANDS = (Y1 - Y0) // BAND
 REACH = 12                            # `near` looks this many bands up and down
 DEPTH = 0.2                           # `white` counts no deeper into a letter than this share of the x-height
-WEIGHTS = (300, 400, 520, 900)
-WIDTHS, SIZES = (60, 100, 125), (14, 32)
+WEIGHTS = (300, 400, 620, 900)
+WIDTHS, SIZES = (85, 100, 115), (14, 32)
 
 
 class Dense:
@@ -196,29 +195,21 @@ def key(family, italic, size, weight, width):
 
 
 def reference():
-    """The family built from the source with every design operation off (width scaling only): what 2.0 is
-    measured against. Built once into build/kerning/plain*/."""
-    sys.path.insert(0, str(ROOT / "tools"))
-    from pipeline import PLAIN, Pipeline, build, load_recipe
-    paths = {}
-    for italic in (False, True):
-        folder = OUT / ("plain-italic" if italic else "plain")
-        paths[italic] = folder / ("Raveo-Italic-VF.ttf" if italic else "Raveo-VF.ttf")
-        if not paths[italic].exists():
-            build(Pipeline(italic=italic), {**load_recipe(), **PLAIN}, folder)
-    return paths
+    """Compare shipped fonts at shared locations, with the same shaping and band sampling."""
+    folder = ROOT / "releases/Raveo-2.0/desktop/variable"
+    return {False: folder / "Raveo-VF.ttf", True: folder / "Raveo-Italic-VF.ttf"}
 
 
 def measure_all(only=None):
     OUT.mkdir(parents=True, exist_ok=True)
-    plain, jobs = reference(), []
+    previous, jobs = reference(), []
     for italic in (False, True):
         for size in SIZES:
             for weight in WEIGHTS:
                 for width in WIDTHS:
                     location = {"opsz": size, "wght": weight, "wdth": width}
                     jobs.append((key("raveo", italic, size, weight, width), RELEASE / ("Raveo-Italic-VF.ttf" if italic else "Raveo-VF.ttf"), location))
-                    jobs.append((key("plain", italic, size, weight, width), plain[italic], location))
+                    jobs.append((key("previous", italic, size, weight, width), previous[italic], location))
     jobs = [job for job in jobs if only is None or job[0].startswith(only)]
     for k, (name, path, location) in enumerate(jobs):
         result = measure(path, location)
@@ -276,8 +267,12 @@ def grouped(a, b, rest, least, most=28):
             (CHARS[cj], a["near"][ci, cj], b["near"][ci, cj]))
     lines = []
     for (first, own, kern), seconds in sorted(groups.items(), key=lambda item: -abs(item[0][1]) * len(item[1]))[:most]:
-        now, was = (np.nanmedian([x[k] for x in seconds]) for k in (1, 2))
-        lines.append(f"  {first} + {''.join(x[0] for x in seconds):<36} white {own:+4d}  kern {kern:+4d}  nearest {was:4.0f} -> {now:4.0f}")
+        # No shared vertical band (a period next to a high quote, for example).
+        def distance(k):
+            values = [x[k] for x in seconds if np.isfinite(x[k])]
+            return f"{np.median(values):4.0f}" if values else "   –"
+        now, was = distance(1), distance(2)
+        lines.append(f"  {first} + {''.join(x[0] for x in seconds):<36} white {own:+4d}  kern {kern:+4d}  nearest {was} -> {now}")
     return lines + [f"  ({len(groups)} groups, {sum(len(v) for v in groups.values())} pairs)"]
 
 
@@ -309,13 +304,13 @@ def findings(italic, size, weight, width, most=72):
     most and the letter pairs that stand closest. None before anything has been measured."""
     style = (bool(italic), 14 if size == 14 else 32, min(WEIGHTS, key=lambda w: abs(w - weight)), min(WIDTHS, key=lambda x: abs(x - width)))
     try:
-        raveo, plain = load("raveo", *style), load("plain", *style)
+        raveo, previous = load("raveo", *style), load("previous", *style)
     except FileNotFoundError:
         return None
     number = lambda value: None if not np.isfinite(value) else int(round(float(value)))
-    entry = lambda i, j, **more: {"pair": CHARS[i] + CHARS[j], "kern": [number(raveo["kern"][i, j]), number(plain["kern"][i, j])],
-                                  "nearest": [number(raveo["near"][i, j]), number(plain["near"][i, j])], **more}
-    _, _, rest = polish((raveo["white"] - plain["white"])[np.ix_(CORE, CORE)])
+    entry = lambda i, j, **more: {"pair": CHARS[i] + CHARS[j], "kern": [number(raveo["kern"][i, j]), number(previous["kern"][i, j])],
+                                  "nearest": [number(raveo["near"][i, j]), number(previous["near"][i, j])], **more}
+    _, _, rest = polish((raveo["white"] - previous["white"])[np.ix_(CORE, CORE)])
     moved = []
     for flat in np.argsort(-np.abs(np.nan_to_num(rest)), axis=None)[:most]:
         i, j = divmod(int(flat), len(CORE))
@@ -333,17 +328,17 @@ def findings(italic, size, weight, width, most=72):
 
 def report():
     out = ["# Kerning review", "",
-           "Raveo 2.0 as released, against the same source built with every design operation off.",
+           "Raveo 2.1 against Raveo 2.0 at the same weight, width and optical size.",
            "Numbers are thousandths of the em. \"White\" is the average white between two letters,",
            "\"nearest\" the narrowest distance in any direction.", ""]
     for italic in (False, True):
         for size in SIZES:
             out.append(f"\n## {'Italic' if italic else 'Roman'}, {'text' if size == 14 else 'Display'}")
             raveo = {(w, x): load("raveo", italic, size, w, x) for w in WEIGHTS for x in WIDTHS}
-            plain = {(w, x): load("plain", italic, size, w, x) for w in WEIGHTS for x in WIDTHS}
+            previous = {(w, x): load("previous", italic, size, w, x) for w in WEIGHTS for x in WIDTHS}
             for width in WIDTHS:
-                out += section(f"What the recipe changed, width {width}", [(raveo[w, width], plain[w, width]) for w in WEIGHTS])
-            for width in (60, 125):
+                out += section(f"Changes from 2.0, width {width}", [(raveo[w, width], previous[w, width]) for w in WEIGHTS])
+            for width in WIDTHS[::2]:
                 out.append(f"\n### Closer at width {width} than at the regular width\n")
                 out += closeness(f"{WEIGHTS[1]}/{width}", raveo[WEIGHTS[1], width], raveo[WEIGHTS[1], 100])
             if italic:
@@ -352,7 +347,7 @@ def report():
             out.append("\n### Closest pairs: under 0.3 of a stem now, not so in the reference\n")
             fresh = {}
             for (w, x), style in raveo.items():
-                near, was, floor = style["near"], plain[w, x]["near"], 0.3 * style["stem"]
+                near, was, floor = style["near"], previous[w, x]["near"], 0.3 * style["stem"]
                 for i, j in zip(*np.where((near < floor) & ~(was < floor) & ~(near > was - 2))):
                     if i in CORE and j in CORE:
                         pair = CHARS[i] + CHARS[j]

@@ -35,7 +35,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pipeline import BUILD, ITALIC_SOURCE, ROOT, SUBSETS, Pipeline, build, load_recipe, style_weights  # noqa: E402
+from pipeline import BUILD, ITALIC_SOURCE, ROOT, SUBSETS, Pipeline, engine, build, load_recipe, style_weights  # noqa: E402
 
 RELEASES = ROOT / "releases"
 WEB_FEATURES = ["kern", "calt", "case", "tnum", "pnum", "ccmp", "locl", "mark", "mkmk", "ordn", "dlig"]
@@ -201,6 +201,19 @@ def _readme(recipe, label, font, slug, italic=None):
     axes = {a.axisTag: (a.minValue, a.maxValue) for a in font["fvar"].axes}
     raveo = family == "Raveo"
     about = ABOUT if raveo else f"{family} is derived from Raveo, which is derived from Inter."
+    if raveo and recipe.get("drawing_set") == "raveo-2.1":
+        about = """A warm variable grotesque for interfaces, text and display.
+Designed by Jakub Foglar, based on Inter by Rasmus Andersson.
+https://raveo.jakubfoglar.com
+
+Choose desktop/variable for current design apps, or desktop/static for individual styles.
+The web folder contains variable WOFF2 fonts and their static counterparts.
+
+UPGRADING FROM 2.0
+
+The width axis now runs from 85 (Compact) through 100 to 115 (Extended).
+Replace Narrow and Wide styles explicitly and check line breaks. Keep 2.0
+for documents that depend on the old extremes. SemiBold stays at 630."""
     earlier = f"""
 
 IF YOU USED RAVEO 1.1
@@ -279,8 +292,8 @@ def export(pipeline, recipe, statics=True, version=None, italic=None):
     label, name = recipe["version"], folder_name(recipe)
     slug = recipe["family"].replace(" ", "")
     out = BUILD / "release-out" / name                     # built aside, so a failed export leaves the old one alone
-    if out.parent.exists():
-        shutil.rmtree(out.parent)
+    if out.exists():
+        shutil.rmtree(out)
     for sub in ("desktop/variable", "desktop/static", "web/static"):
         (out / sub).mkdir(parents=True, exist_ok=True)
     files = []
@@ -358,8 +371,9 @@ def export(pipeline, recipe, statics=True, version=None, italic=None):
 
 
 if __name__ == "__main__":
-    result = export(Pipeline(), load_recipe(), version=sys.argv[1] if len(sys.argv) > 1 else None,
-                    italic=Pipeline(italic=True) if ITALIC_SOURCE.exists() else None)
+    settings = load_recipe()
+    result = export(engine(settings), settings, version=sys.argv[1] if len(sys.argv) > 1 else None,
+                    italic=engine(settings, italic=True) if ITALIC_SOURCE.exists() else None)
     for f in result["files"]:
         print(f"{f['kb']:>8} KB  {f['kind']:<34} {f['path']}")
     print(f"{len(result['files'])} files in {result['folder']} ({'replaced' if result['replaced'] else 'new'}), {result['seconds']} s")

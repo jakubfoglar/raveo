@@ -12,6 +12,7 @@ in every master and can be set separately for the narrowest, regular and widest 
     bowl_corner   corner between the stem and the top of the bowl stroke: rounder (+) or tighter
     bowl_width    bowl reaches further left (+) or less far
     bowl_round    the bowl's curves squarer (+) or rounder (-), from -1 to 1
+    bowl_base     bottom of the bowl thinner (+) or thicker: the counter's lowest point moves down
     join_notch    Raveo cuts a small notch into the stem where the bowl stroke's underside arrives (an ink
                   trap inherited from Inter). 0 removes it for a clean corner, 1 keeps Raveo's.
 
@@ -21,7 +22,7 @@ import math
 
 OUTER, COUNTER = 43, 14
 KEYS = ("bowl_height", "bowl_slant", "bowl_arch", "bowl_weight", "join_thin", "bowl_corner", "bowl_width",
-        "bowl_round", "join_notch")
+        "bowl_round", "join_notch", "bowl_base")
 
 # Raveo's a, by point index. Outside contour: 0-42, counter: 43-56.
 STEM_EDGE, CORNER = 30, (30, 31, 32, 33)                 # stem's inner edge; the corner into the bowl stroke
@@ -29,6 +30,7 @@ TOP_EDGE = (33, 34, 35, 36, 37)                          # top of the bowl strok
 UNDERSIDE = (47, 48, 49, 50, 51)                         # its underside (the counter's top), left to right
 STEM_JOIN = 52                                           # where the counter meets the stem
 LEFT_OUT, LEFT_IN = (38, 39, 40), (44, 45, 46)           # leftmost points and their handles
+BASE = (55, 56, 43)                                      # the counter's lowest point and its handles
 ARCS = ((36, 37, 38, 39), (39, 40, 41, 42), (42, 0, 1, 2),          # outside: top-left, bottom-left, bottom-right
         (45, 46, 47, 48), (56, 43, 44, 45), (53, 54, 55, 56))       # counter: top-left, bottom-left, bottom-right
 
@@ -69,6 +71,10 @@ def shape(x, y, settings, s):
     for i in UNDERSIDE:
         y[i] += -weight + thin * (1 - min(along(i), 1.0)) ** 2
     y[STEM_JOIN] += thin
+
+    base = get("bowl_base")
+    for i in BASE:
+        y[i] -= base
 
     notch = max(0.0, min(1.0, get("join_notch")))
     if notch < 1:                                       # end the underside exactly on the stem's edge

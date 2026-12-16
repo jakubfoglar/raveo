@@ -315,8 +315,11 @@ class GlyphData:
 
 # --- operations -------------------------------------------------------------------------------------
 
-def fix_smooth(data, x, y):
-    """Put the handles of smooth points back in line with each other (or with an adjoining line)."""
+def fix_smooth(data, x, y, force=False):
+    """Put the handles of smooth points back in line with each other (or with an adjoining line).
+
+    A join bent by more than about twenty degrees is taken for a real corner and left, unless `force` is set:
+    for a letter known to have none, where a bend that large can only be a curve that came apart."""
     for node, prev, nxt, curve_in, curve_out, _, _ in data.joins():
         px, py = x[node], y[node]
         din = (px - x[prev], py - y[prev])
@@ -332,7 +335,7 @@ def fix_smooth(data, x, y):
             u = (dout[0] / lout, dout[1] / lout)    # follow the outgoing line
         if u is None:
             continue
-        if (din[0] * u[0] + din[1] * u[1]) / lin < 0.94 or (dout[0] * u[0] + dout[1] * u[1]) / lout < 0.94:
+        if not force and ((din[0] * u[0] + din[1] * u[1]) / lin < 0.94 or (dout[0] * u[0] + dout[1] * u[1]) / lout < 0.94):
             continue                                 # a real corner flagged smooth; leave it
         if curve_in:
             x[prev], y[prev] = px - lin * u[0], py - lin * u[1]
